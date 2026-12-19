@@ -1,10 +1,30 @@
 from fastapi import FastAPI
 
-app = FastAPI()
+from app.schemas import(
+    ControlRequest,
+    ControlResponse,
+    PredictRequest,
+    PredictResponse,
+)
 
-@app.get("/")
-def home():
-    return {
-        "message": "GestureGroove API is running",
-        "status": "ok"
+app=FastAPI(title="GestureGroove API")
+
+@app.get('/')
+def root():
+    return {"message":"GestureGroove API is running","status":"ok"}
+
+
+@app.post("/predict",response_model=PredictResponse)
+def  predict(request: PredictRequest):
+    return{
+        "gesture":"unknown",
+        "confidence":0.0,
+        "metadata":{
+            "num_landmarks":len(request.landmarks),
+            "model_loaded":False,
+        },
     }
+
+@app.post("/control",response_model=ControlResponse)
+def control(request:ControlRequest):
+    return {"status":"received","current_track":None}

@@ -1,0 +1,24 @@
+from typing import Any,Dict,List,Optional
+
+from pydantic import BaseModel, Field
+
+class Landmark(BaseModel):
+    x:float
+    y:float
+    z:float
+
+class PredictRequest(BaseModel):
+    landmarks: List[Landmark] = Field(min_length=21, max_length=21)
+
+class PredictResponse(BaseModel):
+    gesture: str
+    confidence: float
+    metadata: Dict[str, Any]
+
+class ControlRequest(BaseModel):
+    gesture: str
+    action: str
+
+class ControlResponse(BaseModel):
+    status: str
+    current_track: Optional[str] = None
