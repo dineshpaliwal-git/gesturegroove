@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GestureGroove</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>GestureGroove</h1>
+
+      <section class="camera-box">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+      </section>
+
+      <div class="camera-controls">
+        <button id="startBtn">Start Camera</button>
+        <button id="stopBtn" disabled>Stop Camera</button>
+      </div>
+      <p id="cameraStatus">Camera is off</p>
+
+      <section class="info">
+        <div class="card">
+          <h2>Detected Gesture</h2>
+          <p id="gestureText">None</p>
+        </div>
+        <div class="card">
+          <h2>Now Playing</h2>
+          <p id="trackText">Nothing playing</p>
+        </div>
+      </section>
+
+      <section class="playback">
+        <button id="prevBtn" disabled>Previous</button>
+        <button id="playPauseBtn" disabled>Play / Pause</button>
+        <button id="nextBtn" disabled>Next</button>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
