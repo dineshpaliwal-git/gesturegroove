@@ -2,7 +2,6 @@
 
 AI gesture-controlled Spotify, using MediaPipe hand landmarks and a custom machine learning model.
 
-
 ## Setup
 
 1. Clone the repository and open the project folder.
@@ -22,6 +21,13 @@ python -m venv .venv
 
 ```
 pip install -r requirements.txt
+```
+
+5. Download the MediaPipe hand model (from the project root):
+
+```
+mkdir frontend\models
+Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" -OutFile "frontend\models\hand_landmarker.task"
 ```
 
 ## Run the backend
