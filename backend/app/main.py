@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 from app.schemas import(
     ControlRequest,
@@ -28,3 +30,6 @@ def  predict(request: PredictRequest):
 @app.post("/control",response_model=ControlResponse)
 def control(request:ControlRequest):
     return {"status":"received","current_track":None}
+
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+app.mount("/app", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
