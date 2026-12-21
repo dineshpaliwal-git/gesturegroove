@@ -88,3 +88,25 @@ button:disabled {
   margin: 0;
   font-size: 20px;
 }
+
+.collector {
+  margin-top: 24px;
+  padding: 16px;
+  background: #1e1e1e;
+  border-radius: 12px;
+}
+
+.collector h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+select {
+  padding: 10px;
+  border: 1px solid #444444;
+  border-radius: 8px;
+  background: #121212;
+  color: #ffffff;
+  font-size: 15px;
+  margin-right: 8px;
+}

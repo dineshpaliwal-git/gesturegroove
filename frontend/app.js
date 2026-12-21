@@ -18,6 +18,10 @@ const modelStatus = document.getElementById("modelStatus");
 const handStatus = document.getElementById("handStatus");
 const gestureText = document.getElementById("gestureText");
 const debugText = document.getElementById("debugText");
+const labelSelect = document.getElementById("labelSelect");
+const recordBtn = document.getElementById("recordBtn");
+const collectStatus = document.getElementById("collectStatus");
+const datasetCounts = document.getElementById("datasetCounts");
 
 const drawingUtils = new DrawingUtils(ctx);
 
@@ -30,6 +34,15 @@ const PREDICT_URL = "/predict";
 const SEND_INTERVAL_MS = 100;
 let lastSendTime = 0;
 let requestInFlight = false;
+const COLLECT_URL = "/collect";
+const TAKE_SIZE = 150;
+const COUNTDOWN_SECONDS = 3;
+let isRecording = false;
+let isCountingDown = false;
+let takeCount = 0;
+let currentTakeId = "";
+let currentLabel = "";
+let countdownTimer = null;
 
 async function loadModel() {
   startBtn.disabled = true;
@@ -59,6 +72,7 @@ async function startCamera() {
     video.srcObject = stream;
     startBtn.disabled = true;
     stopBtn.disabled = false;
+    recordBtn.disabled = false;
     cameraStatus.textContent = "Camera is on";
   } catch (error) {
     console.error("Camera error:", error);
@@ -74,6 +88,7 @@ function stopCamera() {
   stream.getTracks().forEach((track) => track.stop());
   video.srcObject = null;
   stream = null;
+  endRecording("Not recording");
   latestLandmarks = null;
   lastVideoTime = -1;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -121,7 +136,96 @@ function maybeSendLandmarks() {
     return;
   }
   lastSendTime = now;
-  sendLandmarks(latestLandmarks);
+  if (isRecording) {
+    sendSample(latestLandmarks);
+  } else {
+    sendLandmarks(latestLandmarks);
+  }
+}
+async function loadStats() {
+  try {
+    const response = await fetch("/dataset/stats");
+    const data = await response.json();
+    const parts = Object.entries(data.counts).map(
+      ([label, count]) => label + ": " + count,
+    );
+    datasetCounts.textContent =
+      parts.join(" | ") + "  (total " + data.total + ")";
+  } catch (error) {
+    console.error("Stats error:", error);
+    datasetCounts.textContent = "Could not load dataset counts";
+  }
+}
+
+function endRecording(message) {
+  clearInterval(countdownTimer);
+  isCountingDown = false;
+  isRecording = false;
+  labelSelect.disabled = false;
+  recordBtn.disabled = !stream;
+  collectStatus.textContent = message;
+  loadStats();
+}
+
+function startRecording() {
+  if (!stream || isRecording || isCountingDown) {
+    return;
+  }
+  currentLabel = labelSelect.value;
+  currentTakeId = "take_" + Date.now();
+  takeCount = 0;
+  isCountingDown = true;
+  recordBtn.disabled = true;
+  labelSelect.disabled = true;
+
+  let secondsLeft = COUNTDOWN_SECONDS;
+  collectStatus.textContent = "Get ready: " + secondsLeft;
+  countdownTimer = setInterval(() => {
+    secondsLeft -= 1;
+    if (secondsLeft > 0) {
+      collectStatus.textContent = "Get ready: " + secondsLeft;
+    } else {
+      clearInterval(countdownTimer);
+      isCountingDown = false;
+      isRecording = true;
+      collectStatus.textContent =
+        "Recording " + currentLabel + ": 0 / " + TAKE_SIZE;
+    }
+  }, 1000);
+}
+
+async function sendSample(landmarks) {
+  requestInFlight = true;
+  try {
+    const response = await fetch(COLLECT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        label: currentLabel,
+        take_id: currentTakeId,
+        landmarks: landmarks,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Server returned " + response.status);
+    }
+
+    takeCount += 1;
+    if (takeCount >= TAKE_SIZE) {
+      endRecording(
+        "Take finished: " + TAKE_SIZE + " samples of " + currentLabel,
+      );
+    } else {
+      collectStatus.textContent =
+        "Recording " + currentLabel + ": " + takeCount + " / " + TAKE_SIZE;
+    }
+  } catch (error) {
+    console.error("Collect error:", error);
+    endRecording("Could not save sample, recording stopped");
+  } finally {
+    requestInFlight = false;
+  }
 }
 
 function detectLoop() {
@@ -184,3 +288,5 @@ startBtn.addEventListener("click", startCamera);
 stopBtn.addEventListener("click", stopCamera);
 
 loadModel();
+recordBtn.addEventListener("click", startRecording);
+loadStats();

@@ -35,6 +35,20 @@
         </div>
       </section>
 
+      <section class="collector">
+        <h2>Data Collection</h2>
+        <select id="labelSelect">
+          <option value="open_palm">open_palm</option>
+          <option value="thumbs_up">thumbs_up</option>
+          <option value="two_fingers">two_fingers</option>
+          <option value="pinch">pinch</option>
+          <option value="none">none</option>
+        </select>
+        <button id="recordBtn" disabled>Record 150 samples</button>
+        <p id="collectStatus">Not recording</p>
+        <p id="datasetCounts">Loading counts...</p>
+      </section>
+
       <section class="playback">
         <button id="prevBtn" disabled>Previous</button>
         <button id="playPauseBtn" disabled>Play / Pause</button>

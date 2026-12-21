@@ -22,3 +22,15 @@ class ControlRequest(BaseModel):
 class ControlResponse(BaseModel):
     status: str
     current_track: Optional[str] = None
+
+class CollectRequest(BaseModel):
+    label: str
+    take_id: str
+    landmarks: List[Landmark] = Field(min_length=21, max_length=21)
+
+class CollectResponse(BaseModel):
+    status: str
+
+class DatasetStats(BaseModel):
+    total: int
+    counts: Dict[str, int]
