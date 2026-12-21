@@ -16,6 +16,8 @@ const stopBtn = document.getElementById("stopBtn");
 const cameraStatus = document.getElementById("cameraStatus");
 const modelStatus = document.getElementById("modelStatus");
 const handStatus = document.getElementById("handStatus");
+const gestureText = document.getElementById("gestureText");
+const debugText = document.getElementById("debugText");
 
 const drawingUtils = new DrawingUtils(ctx);
 
@@ -24,6 +26,10 @@ let handLandmarker = null;
 let animationId = null;
 let lastVideoTime = -1;
 let latestLandmarks = null;
+const PREDICT_URL = "/predict";
+const SEND_INTERVAL_MS = 100;
+let lastSendTime = 0;
+let requestInFlight = false;
 
 async function loadModel() {
   startBtn.disabled = true;
@@ -75,6 +81,47 @@ function stopCamera() {
   stopBtn.disabled = true;
   cameraStatus.textContent = "Camera is off";
   handStatus.textContent = "No hand detected";
+  gestureText.textContent = "None";
+  debugText.textContent = "Waiting for a hand...";
+}
+
+async function sendLandmarks(landmarks) {
+  requestInFlight = true;
+  try {
+    const response = await fetch(PREDICT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ landmarks: landmarks }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Server returned " + response.status);
+    }
+
+    const data = await response.json();
+    gestureText.textContent =
+      data.gesture + " (" + data.confidence.toFixed(2) + ")";
+    debugText.textContent =
+      "Server received " + data.metadata.num_landmarks + " landmarks";
+  } catch (error) {
+    console.error("Predict error:", error);
+    debugText.textContent = "Could not reach the server";
+  } finally {
+    requestInFlight = false;
+  }
+}
+
+function maybeSendLandmarks() {
+  const now = performance.now();
+  if (
+    !latestLandmarks ||
+    requestInFlight ||
+    now - lastSendTime < SEND_INTERVAL_MS
+  ) {
+    return;
+  }
+  lastSendTime = now;
+  sendLandmarks(latestLandmarks);
 }
 
 function detectLoop() {
@@ -91,6 +138,7 @@ function detectLoop() {
     lastVideoTime = video.currentTime;
     const result = handLandmarker.detectForVideo(video, performance.now());
     drawResult(result);
+    maybeSendLandmarks();
   }
 
   animationId = requestAnimationFrame(detectLoop);
@@ -117,6 +165,8 @@ function drawResult(result) {
   } else {
     latestLandmarks = null;
     handStatus.textContent = "No hand detected";
+    gestureText.textContent = "None";
+    debugText.textContent = "Waiting for a hand...";
   }
 }
 
