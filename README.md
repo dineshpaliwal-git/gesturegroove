@@ -30,6 +30,13 @@ mkdir frontend\models
 Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" -OutFile "frontend\models\hand_landmarker.task"
 ```
 
+6. Train the model (from the backend folder):
+
+```bash
+cd backend
+python -m ml.train
+
+
 ## Run the backend
 
 ```

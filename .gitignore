@@ -23,3 +23,8 @@ Thumbs.db
 # Downloaded model files
 frontend/models/*.task
 
+
+# Trained model (recreate with: python -m ml.train)
+backend/models/*.joblib
+
+
