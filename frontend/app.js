@@ -116,8 +116,11 @@ async function sendLandmarks(landmarks) {
     const data = await response.json();
     gestureText.textContent =
       data.gesture + " (" + data.confidence.toFixed(2) + ")";
-    debugText.textContent =
-      "Server received " + data.metadata.num_landmarks + " landmarks";
+    const scores = data.metadata.scores || {};
+    const scoreText = Object.entries(scores)
+      .map(([label, p]) => label + " " + p.toFixed(2))
+      .join(" | ");
+    debugText.textContent = scoreText || "Model not loaded";
   } catch (error) {
     console.error("Predict error:", error);
     debugText.textContent = "Could not reach the server";
