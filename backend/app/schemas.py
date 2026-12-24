@@ -34,3 +34,8 @@ class CollectResponse(BaseModel):
 class DatasetStats(BaseModel):
     total: int
     counts: Dict[str, int]
+
+class AuthStatus(BaseModel):
+    logged_in: bool
+    display_name: Optional[str] = None
+    product: Optional[str] = None
