@@ -24,7 +24,9 @@ const collectStatus = document.getElementById("collectStatus");
 const datasetCounts = document.getElementById("datasetCounts");
 const spotifyStatus = document.getElementById("spotifyStatus");
 const spotifyLoginLink = document.getElementById("spotifyLoginLink");
-
+const trackText = document.getElementById("trackText");
+const spotifyMessage = document.getElementById("spotifyMessage");
+const playbackButtons = document.querySelectorAll(".playback button");
 const drawingUtils = new DrawingUtils(ctx);
 
 let stream = null;
@@ -239,11 +241,15 @@ async function loadAuthStatus() {
     const data = await response.json();
     if (data.logged_in) {
       spotifyStatus.textContent =
-        "Spotify connected" + (data.display_name ? " as " + data.display_name : "");
+        "Spotify connected" +
+        (data.display_name ? " as " + data.display_name : "");
       spotifyLoginLink.hidden = true;
+      setPlaybackEnabled(true);
+      refreshNowPlaying();
     } else {
       spotifyStatus.textContent = "Spotify not connected";
       spotifyLoginLink.hidden = false;
+      setPlaybackEnabled(false);
     }
   } catch (error) {
     console.error("Auth status error:", error);
@@ -251,7 +257,45 @@ async function loadAuthStatus() {
   }
 }
 
+function setPlaybackEnabled(enabled) {
+  playbackButtons.forEach((button) => {
+    button.disabled = !enabled;
+  });
+}
 
+async function refreshNowPlaying() {
+  try {
+    const response = await fetch("/current-track");
+    if (!response.ok) {
+      return;
+    }
+    const data = await response.json();
+    trackText.textContent = data.track || "Nothing playing";
+  } catch (error) {
+    console.error("Now playing error:", error);
+  }
+}
+
+async function sendControl(action, gesture) {
+  try {
+    const response = await fetch("/control", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ gesture: gesture, action: action }),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      spotifyMessage.textContent = data.detail || "Spotify error";
+      return;
+    }
+    spotifyMessage.textContent = "";
+    trackText.textContent = data.current_track || "Nothing playing";
+  } catch (error) {
+    console.error("Control error:", error);
+    spotifyMessage.textContent = "Could not reach the server";
+  }
+}
 function detectLoop() {
   if (!stream || !handLandmarker) {
     return;
@@ -315,4 +359,10 @@ loadModel();
 recordBtn.addEventListener("click", startRecording);
 loadStats();
 loadAuthStatus();
+playbackButtons.forEach((button) => {
+  button.addEventListener("click", () =>
+    sendControl(button.dataset.action, "button"),
+  );
+});
 
+setInterval(refreshNowPlaying, 5000);

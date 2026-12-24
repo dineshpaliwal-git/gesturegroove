@@ -120,3 +120,11 @@ select {
   margin-left: 8px;
   color: #1db954;
 }
+.playback {
+  flex-wrap: wrap;
+}
+
+#spotifyMessage {
+  min-height: 1.2em;
+  color: #ff6b6b;
+}

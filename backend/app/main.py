@@ -1,3 +1,4 @@
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
@@ -6,7 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import predictor,spotify_auth
+from app import predictor,spotify_auth,spotify_player
 
 from app.dataset import GESTURE_LABELS, append_sample, get_counts
 from app.schemas import (
@@ -16,6 +17,7 @@ from app.schemas import (
     ControlRequest,
     ControlResponse,
     DatasetStats,
+    NowPlaying,
     PredictRequest,
     PredictResponse,
 )
@@ -59,9 +61,22 @@ def predict(request: PredictRequest):
         },
     }
 
-@app.post("/control",response_model=ControlResponse)
-def control(request:ControlRequest):
-    return {"status":"received","current_track":None}
+@app.post("/control", response_model=ControlResponse)
+def control(request: ControlRequest):
+    try:
+        spotify_player.perform_action(request.action)
+        time.sleep(0.5)
+        track = spotify_player.get_now_playing()["track"]
+    except spotify_player.SpotifyError as e:
+        raise HTTPException(status_code=e.status, detail=e.message)
+    return {"status": "ok", "current_track": track}
+
+@app.get("/current-track", response_model=NowPlaying)
+def current_track():
+    try:
+        return spotify_player.get_now_playing()
+    except spotify_player.SpotifyError as e:
+        raise HTTPException(status_code=e.status, detail=e.message)
 
 @app.post("/collect", response_model=CollectResponse)
 def collect(request: CollectRequest):

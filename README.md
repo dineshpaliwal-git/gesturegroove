@@ -76,3 +76,5 @@ Follow these steps to connect your Spotify account:
 8. Log in to your Spotify account and authorize the application.
 
 **Note:** Never commit or share your `backend/.env` file. Keep your Client ID and Client Secret private. Use placeholder values only in documentation.
+
+> **Note:** Before using GestureGroove, open Spotify on any device (desktop, mobile, or web player) and start playing a song. Spotify requires an active playback device to accept commands such as Play, Pause, Next, Previous, and Volume Control.

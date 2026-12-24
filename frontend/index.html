@@ -54,10 +54,13 @@
       </section>
 
       <section class="playback">
-        <button id="prevBtn" disabled>Previous</button>
-        <button id="playPauseBtn" disabled>Play / Pause</button>
-        <button id="nextBtn" disabled>Next</button>
+        <button data-action="previous" disabled>Previous</button>
+        <button data-action="play_pause" disabled>Play / Pause</button>
+        <button data-action="next" disabled>Next</button>
+        <button data-action="like" disabled>Like</button>
+        <button data-action="mute_toggle" disabled>Mute / Unmute</button>
       </section>
+      <p id="spotifyMessage"></p>
     </main>
 
     <script type="module" src="app.js"></script>

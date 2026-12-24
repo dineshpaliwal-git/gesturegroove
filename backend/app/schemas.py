@@ -39,3 +39,7 @@ class AuthStatus(BaseModel):
     logged_in: bool
     display_name: Optional[str] = None
     product: Optional[str] = None
+
+class NowPlaying(BaseModel):
+    is_playing: bool
+    track: Optional[str] = None
