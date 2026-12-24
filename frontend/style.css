@@ -110,3 +110,13 @@ select {
   font-size: 15px;
   margin-right: 8px;
 }
+
+
+.spotify-bar {
+  margin: 8px 0 20px;
+}
+
+.spotify-bar a {
+  margin-left: 8px;
+  color: #1db954;
+}

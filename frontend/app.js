@@ -22,6 +22,8 @@ const labelSelect = document.getElementById("labelSelect");
 const recordBtn = document.getElementById("recordBtn");
 const collectStatus = document.getElementById("collectStatus");
 const datasetCounts = document.getElementById("datasetCounts");
+const spotifyStatus = document.getElementById("spotifyStatus");
+const spotifyLoginLink = document.getElementById("spotifyLoginLink");
 
 const drawingUtils = new DrawingUtils(ctx);
 
@@ -231,6 +233,25 @@ async function sendSample(landmarks) {
   }
 }
 
+async function loadAuthStatus() {
+  try {
+    const response = await fetch("/auth/status");
+    const data = await response.json();
+    if (data.logged_in) {
+      spotifyStatus.textContent =
+        "Spotify connected" + (data.display_name ? " as " + data.display_name : "");
+      spotifyLoginLink.hidden = true;
+    } else {
+      spotifyStatus.textContent = "Spotify not connected";
+      spotifyLoginLink.hidden = false;
+    }
+  } catch (error) {
+    console.error("Auth status error:", error);
+    spotifyStatus.textContent = "Could not check Spotify status";
+  }
+}
+
+
 function detectLoop() {
   if (!stream || !handLandmarker) {
     return;
@@ -293,3 +314,5 @@ stopBtn.addEventListener("click", stopCamera);
 loadModel();
 recordBtn.addEventListener("click", startRecording);
 loadStats();
+loadAuthStatus();
+
