@@ -42,6 +42,7 @@ const PREDICT_URL = "/predict";
 const SEND_INTERVAL_MS = 100;
 let lastSendTime = 0;
 let requestInFlight = false;
+const latencies = [];
 const COLLECT_URL = "/collect";
 const TAKE_SIZE = 150;
 const COUNTDOWN_SECONDS = 3;
@@ -119,9 +120,24 @@ function stopCamera() {
   debugText.textContent = "Waiting for a hand...";
 }
 
+function recordLatency(ms) {
+  latencies.push(ms);
+  if (latencies.length > 30) {
+    latencies.shift();
+  }
+}
+
+function averageLatency() {
+  if (latencies.length === 0) {
+    return 0;
+  }
+  const total = latencies.reduce((sum, value) => sum + value, 0);
+  return Math.round(total / latencies.length);
+}
 async function sendLandmarks(landmarks) {
   requestInFlight = true;
   try {
+    const startedAt = performance.now();
     const response = await fetch(PREDICT_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -133,6 +149,7 @@ async function sendLandmarks(landmarks) {
     }
 
     const data = await response.json();
+    recordLatency(performance.now() - startedAt);
     gestureText.textContent =
       data.gesture + " (" + data.confidence.toFixed(2) + ")";
     gestureController.handlePrediction(
@@ -144,7 +161,8 @@ async function sendLandmarks(landmarks) {
     const scoreText = Object.entries(scores)
       .map(([label, p]) => label + " " + p.toFixed(2))
       .join(" | ");
-    debugText.textContent = scoreText || "Model not loaded";
+    debugText.textContent =
+      (scoreText || "Model not loaded") + "  |  avg " + averageLatency() + " ms";
   } catch (error) {
     console.error("Predict error:", error);
     debugText.textContent = "Could not reach the server";
@@ -394,3 +412,5 @@ setInterval(refreshNowPlaying, 5000);
 gestureToggle.addEventListener("change", () => {
   gestureController.setEnabled(gestureToggle.checked);
 });
+
+gestureController.setEnabled(gestureToggle.checked);
