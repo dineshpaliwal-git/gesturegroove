@@ -128,3 +128,15 @@ select {
   min-height: 1.2em;
   color: #ff6b6b;
 }
+
+.gesture-control {
+  margin-top: 16px;
+  padding: 12px;
+  background: #1e1e1e;
+  border-radius: 12px;
+}
+
+.gesture-control p {
+  margin: 8px 0 0;
+  color: #b3b3b3;
+}

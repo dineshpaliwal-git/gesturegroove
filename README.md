@@ -78,3 +78,20 @@ Follow these steps to connect your Spotify account:
 **Note:** Never commit or share your `backend/.env` file. Keep your Client ID and Client Secret private. Use placeholder values only in documentation.
 
 > **Note:** Before using GestureGroove, open Spotify on any device (desktop, mobile, or web player) and start playing a song. Spotify requires an active playback device to accept commands such as Play, Pause, Next, Previous, and Volume Control.
+
+
+## Gestures
+
+GestureGroove uses hand gestures to control Spotify playback in real time. The following gestures are supported:
+
+| Hand Gesture | Spotify Action |
+|---|---|
+| Open Palm | Play / Pause |
+| Thumbs Up 👍 | Like Current Track |
+| Two Fingers ✌️ | Play Next Track |
+| Swipe Left 👈 | Play Previous Track |
+| Pinch 🤏 | Mute / Unmute |
+
+### Gesture Detection Safeguards
+
+To ensure reliable and accidental-action-free control, the system uses a confidence threshold, minimum hold time, cooldown period between actions, and a release rule that requires the hand to return to a neutral state before triggering the same gesture again.

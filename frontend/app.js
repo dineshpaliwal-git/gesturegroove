@@ -1,3 +1,4 @@
+import { GestureController } from "./gestures.js";
 import {
   HandLandmarker,
   FilesetResolver,
@@ -28,6 +29,9 @@ const trackText = document.getElementById("trackText");
 const spotifyMessage = document.getElementById("spotifyMessage");
 const playbackButtons = document.querySelectorAll(".playback button");
 const drawingUtils = new DrawingUtils(ctx);
+const gestureToggle = document.getElementById("gestureToggle");
+const holdStatus = document.getElementById("holdStatus");
+const lastAction = document.getElementById("lastAction");
 
 let stream = null;
 let handLandmarker = null;
@@ -47,6 +51,16 @@ let takeCount = 0;
 let currentTakeId = "";
 let currentLabel = "";
 let countdownTimer = null;
+
+const gestureController = new GestureController({
+  onAction: (action, gesture) => {
+    lastAction.textContent = "Last action: " + gesture + " -> " + action;
+    sendControl(action, gesture);
+  },
+  onStatus: (text) => {
+    holdStatus.textContent = text;
+  },
+});
 
 async function loadModel() {
   startBtn.disabled = true;
@@ -92,6 +106,7 @@ function stopCamera() {
   stream.getTracks().forEach((track) => track.stop());
   video.srcObject = null;
   stream = null;
+  gestureController.setEnabled(gestureToggle.checked);
   endRecording("Not recording");
   latestLandmarks = null;
   lastVideoTime = -1;
@@ -120,6 +135,11 @@ async function sendLandmarks(landmarks) {
     const data = await response.json();
     gestureText.textContent =
       data.gesture + " (" + data.confidence.toFixed(2) + ")";
+    gestureController.handlePrediction(
+      data.gesture,
+      data.confidence,
+      performance.now(),
+    );
     const scores = data.metadata.scores || {};
     const scoreText = Object.entries(scores)
       .map(([label, p]) => label + " " + p.toFixed(2))
@@ -322,6 +342,9 @@ function drawResult(result) {
   if (result.landmarks.length > 0) {
     const hand = result.landmarks[0];
     latestLandmarks = hand.map((p) => ({ x: p.x, y: p.y, z: p.z }));
+    if (!isRecording) {
+      gestureController.handleHandSample(latestLandmarks, performance.now());
+    }
 
     drawingUtils.drawConnectors(hand, HandLandmarker.HAND_CONNECTIONS, {
       color: "#1db954",
@@ -339,6 +362,7 @@ function drawResult(result) {
     handStatus.textContent = "No hand detected";
     gestureText.textContent = "None";
     debugText.textContent = "Waiting for a hand...";
+    gestureController.handleHandLost(performance.now());
   }
 }
 
@@ -366,3 +390,7 @@ playbackButtons.forEach((button) => {
 });
 
 setInterval(refreshNowPlaying, 5000);
+
+gestureToggle.addEventListener("change", () => {
+  gestureController.setEnabled(gestureToggle.checked);
+});
