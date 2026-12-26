@@ -1,4 +1,4 @@
-#GestureGroove
+# GestureGroove
 
 AI gesture-controlled Spotify, using MediaPipe hand landmarks and a custom machine learning model.
 
@@ -35,6 +35,7 @@ Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/hand_lan
 ```bash
 cd backend
 python -m ml.train
+
 
 
 ## Run the backend
